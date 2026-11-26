@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdnjs.cloudflare.com; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Dasar Transformasi Linier & Pengembangannya — Johan Alfian Pradana</title>
+<style>
+:root{--navy:#102a43;--blue:#1261a0;--cyan:#19a7ce;--orange:#ff9f1c;--red:#ef476f;--green:#159b72;--ink:#183247;--muted:#60758a;--paper:#f4f8fb;--line:#d8e3ec;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 Inter,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#102a43,#1261a0 60%,#19a7ce);color:white;padding:28px max(20px,calc((100% - 1250px)/2));position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:330px;height:330px;border:1px solid #ffffff33;border-radius:50%;right:6%;top:-180px;box-shadow:0 0 0 35px #ffffff0b,0 0 0 75px #ffffff08}
+.kicker{letter-spacing:2px;text-transform:uppercase;font-size:11px;font-weight:800;color:#bfeeff}
+h1{font-size:clamp(24px,4vw,39px);line-height:1.12;margin:9px 0 8px;max-width:850px}
+.by{font-size:13px;color:#e2f6ff;font-weight:700}.header-note{max-width:850px;color:#eaf7ff;margin:14px 0 0}
+.shell{max-width:1250px;margin:22px auto;padding:0 18px}.topgrid{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:12px;margin-bottom:16px}
+.panel,.card{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 5px 18px #193b5309}
+label{display:block;font-size:12px;font-weight:800;color:#466176;margin:0 0 5px}
+input,select,textarea{width:100%;border:1px solid #c9d8e4;border-radius:9px;padding:10px 11px;background:#fbfdff;color:#17364c;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #19a7ce20}
+.field{margin-bottom:10px}.student{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab{border:1px solid var(--line);background:#fff;color:#31536b;padding:8px 13px;border-radius:30px;font-weight:800;cursor:pointer}.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.layout{display:grid;grid-template-columns: minmax(280px,.85fr) minmax(400px,1.5fr);gap:14px;align-items:start}
+h2{font-size:19px;margin:0 0 12px;color:#123b59}h3{font-size:15px;margin:14px 0 7px;color:#17527b}
+.small{font-size:12px;color:var(--muted)}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer;background:var(--blue);color:#fff;transition:.15s}
+button:hover{filter:brightness(1.08);transform:translateY(-1px)}button.secondary{background:#eaf2f8;color:#1b4a6a}button.orange{background:var(--orange);color:#392300}button.green{background:var(--green)}
+button:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
+.matrixgrid{display:grid;gap:7px;margin:10px 0}.matrixgrid input{text-align:center;font-family:Cambria,serif;font-size:17px;padding:9px 4px}
+.matrix-wrap{border-left:3px solid #1261a0;border-right:3px solid #1261a0;border-radius:8px;padding:6px 8px;display:inline-block}
+.matrix-caption{font-size:11px;color:#688095;margin:5px 0}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.metric{background:#f0f7fb;border:1px solid #dbeaf2;border-radius:11px;padding:10px}.metric b{display:block;font-size:19px;color:#0e5b8e}.metric span{font-size:11px;color:#587287}
+.result{background:#f7fbfe;border:1px solid #dbe9f2;border-radius:12px;padding:12px;min-height:72px;overflow:auto}
+.math{font-family:Cambria,Georgia,serif;font-size:17px;white-space:pre-wrap;line-height:1.65}
+canvas{display:block;width:100%;height:340px;background:linear-gradient(145deg,#fbfdff,#edf5fa);border:1px solid #d7e5ee;border-radius:12px}
+.visualhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{font-size:11px;font-weight:800;border-radius:30px;background:#e8f5fb;color:#11608f;padding:5px 9px}
+.case-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:350px;overflow:auto}
+.case{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:left;background:#fff;color:var(--ink);font-weight:600}
+.case strong{display:block;color:#155984;font-size:12px}.case small{display:block;font-weight:400;margin-top:3px}
+.case.selected{border:2px solid var(--cyan);background:#effaff}
+.lesson{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lesson article{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfdff}
+.lesson h3{margin:0 0 5px}.lesson p{font-size:13px;margin:0;color:#4d6578}
+.status{padding:9px 11px;border-radius:9px;background:#eaf8f2;color:#12694e;font-size:12px;font-weight:700}
+footer{text-align:center;color:#6d8191;font-size:12px;padding:25px}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+@media(max-width:900px){.topgrid{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.lesson{grid-template-columns:1fr 1fr}}
+@media(max-width:550px){.student{grid-template-columns:1fr}.case-list{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}canvas{height:290px}}
+@media print{body{background:#fff}.no-print,header:after{display:none!important}.shell{max-width:none;margin:0}.panel,.card{box-shadow:none;break-inside:avoid}canvas{height:260px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="kicker">Laboratorium Komputasi Matematika Teknik</div>
+ <h1>DASAR TRANSFORMASI LINIER &amp; PENGEMBANGANNYA</h1>
+ <div class="by">BY JOHAN ALFIAN PRADANA</div>
+ <p class="header-note">Modul interaktif Mg.14–Mg.15: eksplorasi transformasi linier, representasi matriks, komposisi, invers, kernel, image, rank, isomorfisme, serta solusi umum sistem linier melalui kasus rekayasa nyata.</p>
+</header>
+<main class="shell">
+ <section class="topgrid">
+  <div class="panel"><h2>Identitas Mahasiswa</h2><div class="student">
+   <div class="field"><label for="nim">NIM</label><input id="nim" maxlength="24" autocomplete="off" placeholder="Masukkan NIM"></div>
+   <div class="field"><label for="nama">NAMA</label><input id="nama" maxlength="80" autocomplete="name" placeholder="Nama lengkap"></div>
+   <div class="field"><label for="prodi">PRODI</label><input id="prodi" maxlength="80" placeholder="Program studi"></div>
+  </div><div class="small">Identitas dicantumkan pada laporan PDF yang diunduh.</div></div>
+  <div class="panel"><h2>Kontrol Simulasi</h2>
+   <div class="field"><label for="dimension">Dimensi transformasi</label><select id="dimension"><option value="2">2D — ℝ²</option><option value="3">3D — ℝ³</option></select></div>
+   <div class="row"><button id="runBtn">▶ RUN SIMULASI</button><button class="secondary" id="soundBtn" aria-pressed="true">♫ Suara aktif</button></div>
+   <div class="small" style="margin-top:9px">Hasil diperbarui otomatis saat angka matriks atau vektor diubah.</div>
+  </div>
+  <div class="panel"><h2>Ringkasan Hasil</h2><div class="metrics">
+   <div class="metric"><b id="detMetric">—</b><span>Determinan</span></div>
+   <div class="metric"><b id="rankMetric">—</b><span>Rank matriks</span></div>
+   <div class="metric"><b id="typeMetric">—</b><span>Karakter transformasi</span></div>
+  </div><div id="status" class="status" role="status">Pilih kasus atau masukkan matriks untuk memulai.</div></div>
+ </section>
+ <nav class="nav no-print" aria-label="Navigasi materi">
+  <button class="tab active" data-tab="lab">Laboratorium</button><button class="tab" data-tab="cases">12+ Studi Kasus</button><button class="tab" data-tab="theory">Materi Mg.14–15</button><button class="tab" data-tab="guide">Panduan &amp; Penilaian</button>
+ </nav>
+ <section id="tab-lab" class="layout">
+  <div class="panel">
+   <h2>Input Model Matematis</h2>
+   <div class="field"><label for="caseSelect">Pilih studi kasus</label><select id="caseSelect"></select></div>
+   <div class="field"><label for="transformType">Jenis transformasi</label><select id="transformType">
+    <option value="custom">Matriks umum / khusus</option><option value="rotation">Rotasi 2D</option><option value="reflection">Refleksi 2D terhadap sumbu-X</option><option value="scaling">Penskalaan</option><option value="shear">Geser (shear) 2D</option>
+   </select></div>
+   <div id="angleField" class="field" hidden><label for="angle">Sudut rotasi (derajat)</label><input id="angle" type="number" value="30" step="1"></div>
+   <div class="field"><label>Matriks transformasi A</label><div id="matrixInputs" class="matrixgrid"></div><div class="matrix-caption">Matriks A berukuran n × n. Baris dan kolom mengikuti kaidah matriks; setiap kolom adalah citra vektor basis standar.</div></div>
+   <div class="field"><label>Vektor masukan x</label><div id="vectorInputs" class="matrixgrid"></div></div>
+   <div class="row"><button class="secondary" id="resetBtn">Reset nilai kasus</button><button class="orange" id="randomBtn">Acak data</button></div>
+   <hr>
+   <h3>Operasi lanjutan</h3>
+   <div class="small">Pilih operasi untuk menguji struktur transformasi dan hubungan aljabarnya.</div>
+   <div class="field"><label for="operation">Analisis</label><select id="operation">
+    <option value="map">Aksi transformasi: y = Ax</option><option value="composition">Komposisi: B(Ax)</option><option value="inverse">Uji invers / pra-citra</option><option value="kernel">Kernel dan image</option><option value="system">Sistem Ax = b</option>
+   </select></div>
+   <div id="extraMatrix" hidden><label>Matriks B (untuk komposisi)</label><div id="matrixBInputs" class="matrixgrid"></div></div>
+   <div id="targetVector" hidden><label>Vektor target b (untuk invers/sistem)</label><div id="targetInputs" class="matrixgrid"></div></div>
+   <div class="small">Catatan: perhitungan numerik menggunakan toleransi pembulatan untuk mendeteksi rank dan singularitas.</div>
+  </div>
+  <div class="panel">
+   <div class="visualhead"><h2>Visualisasi Hasil Run</h2><span class="pill" id="plotLabel">TRANSFORMASI 2D</span></div>
+   <canvas id="plot" width="900" height="600" aria-label="Grafik visualisasi transformasi matriks"></canvas>
+   <div class="metrics">
+    <div class="metric"><b id="inputMetric">—</b><span>Vektor awal</span></div>
+    <div class="metric"><b id="outputMetric">—</b><span>Vektor hasil</span></div>
+    <div class="metric"><b id="normMetric">—</b><span>Norma hasil</span></div>
+   </div>
+   <h3>Hasil komputasi</h3><div class="result math" id="result" aria-live="polite">Masukkan data, lalu tekan RUN SIMULASI.</div>
+   <h3>Interpretasi rekayasa</h3><div class="result" id="interpretation">Pilih kasus untuk membaca hubungan matematis dengan sistem rekayasa.</div>
+   <div class="row no-print" style="margin-top:12px"><button class="green" id="pdfBtn">⬇ SIMPAN LAPORAN PDF</button><button class="secondary" id="printBtn">Cetak / Print</button></div>
+   <p class="small">PDF memuat identitas, data input, matriks, hasil hitung, status analisis, interpretasi, dan visualisasi. Nama file dibentuk otomatis dari NIM_NAMA_PRODI.pdf.</p>
+  </div>
+ </section>
+ <section id="tab-cases" hidden class="panel">
+  <h2>Bank Studi Kasus Rekayasa — 12 Kasus</h2><p class="small">Setiap kasus menyediakan model awal yang dapat diubah mahasiswa. Pilih kartu untuk memuat matriks, vektor, dimensi, dan narasi kasus ke laboratorium.</p>
+  <div id="caseCards" class="case-list"></div>
+ </section>
+ <section id="tab-theory" hidden class="panel">
+  <h2>Peta Materi Pembelajaran Mg.14–Mg.15</h2>
+  <div class="lesson">
+   <article><h3>5.1 Transformasi Linier</h3><p>Pemetaan T: ℝⁿ → ℝᵐ. Syarat linear: T(u+v)=T(u)+T(v) dan T(cu)=cT(u). Transformasi nol dan identitas.</p></article>
+   <article><h3>5.2 Matriks Transformasi I</h3><p>Setiap transformasi linier berdimensi hingga direpresentasikan A. Kolom A dibentuk dari T(e₁), T(e₂), …, T(eₙ).</p></article>
+   <article><h3>5.3 Sifat Transformasi</h3><p>T(0)=0, T(−v)=−T(v), preservasi kombinasi linier, komposisi transformasi dan invers jika tersedia.</p></article>
+   <article><h3>5.4 Transformasi Khusus di ℝ²</h3><p>Rotasi, refleksi, dan komposisi geometri. Matriks rotasi R(θ)=[[cosθ,−sinθ],[sinθ,cosθ]].</p></article>
+   <article><h3>5.5 One-to-One dan Onto</h3><p>Injektif jika ker(T)={0}; untuk A berukuran m×n, injektif bila rank(A)=n dan onto bila rank(A)=m.</p></article>
+   <article><h3>5.6 Isomorfisme</h3><p>Transformasi linier yang sekaligus one-to-one dan onto. Pada ruang berdimensi sama, matriks persegi invertibel memenuhi syarat ini.</p></article>
+   <article><h3>5.7 Kernel dan Image</h3><p>ker(T)={x | Ax=0}; im(T)={Ax | x∈ℝⁿ}. Keduanya subruang; basis dapat ditentukan dari eliminasi baris.</p></article>
+   <article><h3>5.8 Matriks Transformasi II</h3><p>Matriks representasi bergantung pada basis domain dan kodomain. Perubahan basis mengubah representasi, bukan pemetaan abstraknya.</p></article>
+   <article><h3>5.9 Solusi Umum Sistem Linier</h3><p>Jika Ax=b memiliki solusi khusus xₚ, seluruh solusi berbentuk x=xₚ+z dengan z∈ker(A).</p></article>
+  </div>
+  <hr><h3>Alur berpikir komputasi</h3><div class="math">Masalah rekayasa → definisi variabel → model T(x)=Ax → hitung Ax → evaluasi rank/det/kernel/image → interpretasi fisik → rekomendasi.</div>
+  <p class="small">Catatan pedagogis: visualisasi matriks 2×2 dan 3×3 pada laboratorium ini memetakan vektor dan kisi/basis. Pembahasan umum 5.5–5.9 tetap berlaku untuk matriks m×n; modul visual utama dibatasi pada pemetaan persegi 2D/3D agar interaksi geometri mudah diamati.</p>
+ </section>
+ <section id="tab-guide" hidden class="panel">
+  <h2>Panduan Penggunaan &amp; Rubrik Tugas</h2>
+  <ol><li>Isi NIM, nama, dan program studi sebelum mengunduh laporan.</li><li>Pilih satu kasus atau buat model sendiri. Periksa dimensi matriks dan vektor.</li><li>Ubah elemen matriks/vektor. Hasil numerik dan visual akan diperbarui otomatis.</li><li>Jalankan operasi lanjutan: komposisi, invers, kernel/image, atau sistem Ax=b.</li><li>Jelaskan arti koefisien, keluaran transformasi, rank, dan implikasi rekayasa.</li><li>Simpan laporan PDF dan unggah sebagai tugas sesuai arahan dosen.</li></ol>
+  <h3>Rubrik penilaian (100 poin)</h3><ul><li>Formulasi model dan definisi variabel: 20</li><li>Ketepatan operasi matriks dan vektor: 25</li><li>Analisis rank, kernel/image, atau invers: 20</li><li>Interpretasi teknis dan relevansi kasus: 25</li><li>Kerapian laporan dan identitas: 10</li></ul>
+  <h3>Catatan keamanan</h3><p>File ini berjalan di browser dan tidak mengirim identitas atau data ke server. Tidak ada akun, basis data, atau kunci API di dalam kode. Namun, tidak ada aplikasi web yang dapat dijamin 100% kebal peretasan. Gunakan dari sumber tepercaya, perbarui browser, jangan memasukkan data rahasia, dan bila dipasang pada server gunakan HTTPS, autentikasi, validasi sisi server, pembatasan akses, serta pembaruan dependensi. PDF dibuat lokal di perangkat.</p>
+ </section>
+</main>
+<footer>Modul pembelajaran interaktif • Matematika Teknik • Transformasi Linier &amp; Pengembangannya</footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const cases = [
+{id:1,field:"Manufaktur",title:"Kalibrasi koordinat CNC 2D",dim:2,A:[[1.2,0.15],[-0.08,0.95]],x:[40,25],desc:"Koreksi koordinat meja CNC akibat faktor skala dan ketidakselarasan sumbu. Keluaran Ax menyatakan koordinat terkoreksi dalam satuan yang sama.",topic:"5.1–5.2, 5.7"},
+{id:2,field:"Manufaktur",title:"Transformasi titik inspeksi CMM",dim:3,A:[[1,0.02,0],[0.01,1,0.03],[0,0.02,0.98]],x:[120,45,30],desc:"Transformasi koordinat titik ukur dari kerangka mesin ke kerangka inspeksi dengan koreksi kecil pada orientasi dan skala.",topic:"5.1–5.2, 5.5"},
+{id:3,field:"Manufaktur",title:"Deformasi elastis komponen",dim:2,A:[[1.04,0.12],[0.12,0.97]],x:[20,10],desc:"Model linear sederhana perubahan koordinat akibat regangan kecil. Matriks menggambarkan kombinasi skala dan geser; bukan pengganti analisis tegangan konstitutif.",topic:"5.1, 5.2, 5.4"},
+{id:4,field:"Manufaktur",title:"Robot pick-and-place 3D",dim:3,A:[[0,-1,0],[1,0,0],[0,0,1]],x:[250,100,80],desc:"Rotasi 90° pada bidang XY untuk memindahkan orientasi titik kerja robot; sumbu Z dipertahankan.",topic:"5.2, 5.3, 5.4"},
+{id:5,field:"Manufaktur",title:"Penskalaan desain cetakan",dim:2,A:[[1.08,0],[0,1.08]],x:[60,35],desc:"Penskalaan seragam dimensi profil cetakan sebesar 8% untuk studi kompensasi geometri awal.",topic:"5.2, 5.5, 5.6"},
+{id:6,field:"Manufaktur",title:"Pergeseran jalur conveyor",dim:2,A:[[1,0.25],[0,1]],x:[80,20],desc:"Shear sederhana untuk memodelkan perubahan koordinat lintasan akibat ketidakparalelan atau penyesuaian jalur.",topic:"5.3–5.4"},
+{id:7,field:"Teknik Sipil",title:"Transformasi koordinat struktur",dim:3,A:[[0.866,-0.5,0],[0.5,0.866,0],[0,0,1]],x:[6,4,3],desc:"Rotasi koordinat titik struktur 30° pada bidang horizontal untuk menyelaraskan sistem koordinat lokal dan global.",topic:"5.2, 5.4, 5.8"},
+{id:8,field:"Teknik Sipil",title:"Distribusi perpindahan rangka",dim:3,A:[[2,-1,0],[-1,2,-1],[0,-1,2]],x:[2,1,0.5],desc:"Matriks koefisien sistem linier sederhana yang menghubungkan besaran masukan dan respons nodal. Interpretasi fisik bergantung pada definisi model.",topic:"5.2, 5.5, 5.9"},
+{id:9,field:"Teknik Elektro",title:"Pemetaan sinyal dua kanal",dim:2,A:[[0.8,0.3],[-0.2,1.1]],x:[5,2],desc:"Pencampuran dua kanal sinyal sensor. Keluaran menunjukkan kombinasi linier kanal setelah penguatan dan kopling silang.",topic:"5.1–5.3, 5.7"},
+{id:10,field:"Teknik Elektro",title:"Transformasi komponen 3-fasa",dim:3,A:[[1,-0.5,-0.5],[0,0.866,-0.866],[1,1,1]],x:[10,8,6],desc:"Pemetaan linier ilustratif komponen tiga kanal ke besaran gabungan. Matriks ini untuk latihan aljabar, bukan implementasi standar proteksi tenaga.",topic:"5.2, 5.5–5.7"},
+{id:11,field:"Teknik Industri",title:"Model alokasi tiga stasiun",dim:3,A:[[0.7,0.2,0.1],[0.1,0.8,0.2],[0.2,0,0.7]],x:[100,80,60],desc:"Matriks alokasi output tiga stasiun berdasarkan proporsi aliran. Mahasiswa mengevaluasi pengaruh perubahan input pada keluaran sistem.",topic:"5.1–5.3, 5.5"},
+{id:12,field:"Interdisipliner/Ekonomi",title:"Transformasi biaya dan output",dim:2,A:[[1.5,0.8],[0.4,1.2]],x:[20,15],desc:"Model linear ilustratif yang memetakan dua faktor input menjadi dua indikator biaya/output. Koefisien harus ditafsirkan sesuai satuan variabel.",topic:"5.1–5.3, 5.7, 5.9"},
+{id:13,field:"Interdisipliner",title:"Komposisi rotasi dan refleksi",dim:2,A:[[0,-1],[-1,0]],x:[3,2],desc:"Komposisi dua transformasi geometri untuk memahami bahwa urutan perkalian matriks menentukan hasil akhir.",topic:"5.3–5.4"},
+{id:14,field:"Manufaktur",title:"Kinematika platform 3D",dim:3,A:[[1,0.1,0],[0,1,0.2],[0.1,0,1]],x:[30,20,10],desc:"Transformasi koordinat 3D dengan kopling kecil antar-sumbu untuk latihan pemetaan vektor dan analisis keterbalikan.",topic:"5.2, 5.5–5.8"}
+];
+let currentCase=cases[0], lastResult=null, soundOn=true, runCount=0;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function playTone(freq=620,duration=.09){if(!soundOn)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=freq;g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.08,ctx.currentTime+.012);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+duration);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+duration+.02);o.onended=()=>ctx.close();}catch(e){}}
+function matrixHTML(id,mat){const n=mat.length;$(id).style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;$ (id).innerHTML=mat.flat().map((v,i)=>`<input type="number" step="any" value="${v}" data-index="${i}" aria-label="Elemen matriks baris ${Math.floor(i/n)+1} kolom ${i%n+1}">`).join("");}
+function vectorHTML(id,vec){$(id).style.gridTemplateColumns=`repeat(${vec.length},minmax(0,1fr))`;$(id).innerHTML=vec.map((v,i)=>`<input type="number" step="any" value="${v}" data-index="${i}" aria-label="Komponen vektor ${i+1}">`).join("");}
+function readGrid(id,n){return Array.from($(id).querySelectorAll("input"),e=>Number(e.value)).reduce((a,v,i)=>{if(!Number.isFinite(v))throw Error("Semua input harus berupa angka valid.");a.push(v);return a;},[]).reduce((a,v,i)=>{if(i%n===0)a.push([]);a[a.length-1].push(v);return a;},[]);}
+function readVec(id){return Array.from($(id).querySelectorAll("input"),e=>{const v=Number(e.value);if(!Number.isFinite(v))throw Error("Komponen vektor harus berupa angka valid.");return v;});}
+function dot(A,x){return A.map(r=>r.reduce((s,v,i)=>s+v*x[i],0));}
+function transpose(A){return A[0].map((_,j)=>A.map(r=>r[j]));}
+function mul(A,B){return A.map(r=>B[0].map((_,j)=>r.reduce((s,v,k)=>s+v*B[k][j],0)));}
+function det(A){let M=A.map(r=>r.slice()),d=1,n=M.length;for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[p][i]))p=k;if(Math.abs(M[p][i])<1e-10)return 0;if(p!==i){[M[p],M[i]]=[M[i],M[p]];d*=-1;}let q=M[i][i];d*=q;for(let k=i+1;k<n;k++){let f=M[k][i]/q;for(let j=i+1;j<n;j++)M[k][j]-=f*M[i][j];}}return d;}
+function rref(A){let M=A.map(r=>r.slice()),rows=M.length,cols=M[0].length,piv=[],r=0;for(let c=0;c<cols&&r<rows;c++){let p=r;for(let i=r+1;i<rows;i++)if(Math.abs(M[i][c])>Math.abs(M[p][c]))p=i;if(Math.abs(M[p][c])<1e-9)continue;[M[p],M[r]]=[M[r],M[p]];let q=M[r][c];for(let j=0;j<cols;j++)M[r][j]/=q;for(let i=0;i<rows;i++)if(i!==r){let f=M[i][c];for(let j=0;j<cols;j++)M[i][j]-=f*M[r][j];}piv.push(c);r++;}return {M,piv,rank:r};}
+function fmt(x){return (Math.abs(x)<1e-9?0:x).toFixed(4).replace(/\.?0+$/,"");}
+function fmtVec(v){return "["+v.map(fmt).join(", ")+"]ᵀ";}
+function fmtMat(A){return A.map(r=>"["+r.map(fmt).join(", ")+"]").join("\n");}
+function inverse(A){let n=A.length,M=A.map((r,i)=>r.concat(Array.from({length:n},(_,j)=>i===j?1:0)));for(let c=0;c<n;c++){let p=c;for(let i=c+1;i<n;i++)if(Math.abs(M[i][c])>Math.abs(M[p][c]))p=i;if(Math.abs(M[p][c])<1e-10)return null;[M[p],M[c]]=[M[c],M[p]];let q=M[c][c];M[c]=M[c].map(v=>v/q);for(let i=0;i<n;i++)if(i!==c){let f=M[i][c];M[i]=M[i].map((v,j)=>v-f*M[c][j]);}}return M.map(r=>r.slice(n));}
+function solve(A,b){const aug=A.map((r,i)=>r.concat(b[i])),rr=rref(aug),n=A[0].length;for(let r=0;r<rr.M.length;r++)if(rr.M[r].slice(0,n).every(v=>Math.abs(v)<1e-8)&&Math.abs(rr.M[r][n])>1e-8)return {kind:"none",rr};if(rr.rank<n)return {kind:"many",rr};let x=Array(n).fill(0);rr.piv.forEach((p,i)=>{if(p<n)x[p]=rr.M[i][n];});return {kind:"unique",x,rr};}
+function currentDim(){return Number($("dimension").value);}
+function buildCase(c){currentCase=c;$("dimension").value=c.dim;matrixHTML("matrixInputs",c.A);vectorHTML("vectorInputs",c.x);matrixHTML("matrixBInputs",c.dim===2?[[1,0],[0,1]]:[[1,0,0],[0,1,0],[0,0,1]]);vectorHTML("targetInputs",c.x.map((v,i)=>v*.8));$("caseSelect").value=String(c.id);$("transformType").value="custom";$("angleField").hidden=true;$("interpretation").textContent=c.desc+" Materi terkait: "+c.topic+".";$("plotLabel").textContent=`TRANSFORMASI ${c.dim}D`;runSimulation();}
+function populateCases(){ $("caseSelect").innerHTML=cases.map(c=>`<option value="${c.id}">${c.id}. ${esc(c.title)} — ${esc(c.field)}</option>`).join("");$("caseCards").innerHTML=cases.map(c=>`<button class="case" data-case="${c.id}"><strong>${c.id}. ${esc(c.field)} · ${esc(c.title)}</strong><small>${esc(c.desc)}</small><small><b>Materi:</b> ${esc(c.topic)}</small></button>`).join("");}
+function draw(){const canvas=$("plot"),ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);const n=currentDim(),A=lastResult?.A||currentCase.A,x=lastResult?.x||currentCase.x,y=lastResult?.y||dot(A,x);ctx.lineWidth=1;ctx.strokeStyle="#dbe7ef";for(let k=-10;k<=10;k++){let px=w/2+k*30,py=h/2+k*30;ctx.beginPath();ctx.moveTo(px,0);ctx.lineTo(px,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,py);ctx.lineTo(w,py);ctx.stroke();}
+ctx.strokeStyle="#8099aa";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(25,h/2);ctx.lineTo(w-20,h/2);ctx.moveTo(w/2,20);ctx.lineTo(w/2,h-20);ctx.stroke();
+const magnitudes=[...x,...y,...transpose(A).flatMap(v=>v.map(z=>2*z))].map(Math.abs);const maxMag=Math.max(1,...magnitudes);const scale=Math.min(w,h)*.34/maxMag,origin=[w*.5,h*.53];
+function proj(v){if(n===2)return [origin[0]+v[0]*scale,origin[1]-v[1]*scale];return [origin[0]+(v[0]-v[1]*.45)*scale,origin[1]-(v[2]*.8+(v[0]+v[1])*.32)*scale];}
+function arrow(v,color,label){let p=proj(v);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(origin[0],origin[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();let a=Math.atan2(p[1]-origin[1],p[0]-origin[0]);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]-12*Math.cos(a-.45),p[1]-12*Math.sin(a-.45));ctx.lineTo(p[0]-12*Math.cos(a+.45),p[1]-12*Math.sin(a+.45));ctx.closePath();ctx.fill();ctx.font="bold 17px Arial";ctx.fillText(label,p[0]+7,p[1]-8);}
+const basis=transpose(A);basis.forEach((v,i)=>arrow(v.map(z=>z*2),["#19a7ce","#ff9f1c","#159b72"][i],"Ae"+(i+1)));arrow(x,"#1261a0","x");arrow(y,"#ef476f","Ax");
+ctx.fillStyle="#29485f";ctx.font="14px Arial";ctx.fillText(n===2?"Bidang koordinat 2D — vektor basis dan citra":"Proyeksi visual 3D — sumbu x, y, z diproyeksikan ke bidang",18,25);
+ctx.fillStyle="#1261a0";ctx.fillText("x: vektor awal",20,h-52);ctx.fillStyle="#ef476f";ctx.fillText("Ax: vektor hasil",20,h-30);}
+function runSimulation(){try{const n=currentDim(),A=readGrid("matrixInputs",n),x=readVec("vectorInputs");if(A.length!==n||A.some(r=>r.length!==n)||x.length!==n)throw Error("Ukuran matriks dan vektor tidak sesuai.");const y=dot(A,x),d=det(A),rr=rref(A),inv=inverse(A),norm=Math.sqrt(y.reduce((s,v)=>s+v*v,0));let text=`A =\n${fmtMat(A)}\n\nx = ${fmtVec(x)}\n\nT(x) = Ax = ${fmtVec(y)}\n\n|Ax| = ${fmt(norm)}\ndet(A) = ${fmt(d)}\nrank(A) = ${rr.rank}\n`;let interp=currentCase.desc;
+const op=$("operation").value;
+if(op==="composition"){const B=readGrid("matrixBInputs",n),BA=mul(B,A);text+=`\nKomposisi S∘T:\nB =\n${fmtMat(B)}\n\n[B][A] =\n${fmtMat(BA)}\n\n(S∘T)(x) = ${fmtVec(dot(BA,x))}\n`;interp+=" Komposisi dilakukan dengan urutan B·A karena A bekerja lebih dahulu, kemudian B.";}
+if(op==="inverse"||op==="system"){const b=readVec("targetInputs");if(b.length!==n)throw Error("Ukuran vektor target tidak sesuai.");const sol=solve(A,b);text+=`\nTarget b = ${fmtVec(b)}\n`;if(sol.kind==="unique")text+=`Solusi tunggal A⁻¹b = ${fmtVec(sol.x)}\n`;else if(sol.kind==="many")text+="Sistem konsisten dengan banyak solusi (variabel bebas).\n";else text+="Sistem tidak konsisten; tidak terdapat pra-citra untuk target b.\n";text+=`Status invers: ${inv?"matriks invertibel":"matriks singular"}\n`;interp+=inv?" Transformasi memiliki invers; setiap target memiliki tepat satu pra-citra.":" Transformasi singular; beberapa target mungkin tidak tercapai atau memiliki lebih dari satu pra-citra.";}
+if(op==="kernel"){text+=`\nAnalisis kernel/image:\nrank(A) = ${rr.rank}\nnullity(A) = ${n-rr.rank}\n`;if(n===2){if(rr.rank===2)text+="ker(A) = {0}; image(A) = ℝ².\n";else if(rr.rank===1){let r=rr.M.find(row=>Math.abs(row[0])+Math.abs(row[1])>1e-8);let v=Math.abs(r[0])>1e-8?[-r[1]/r[0],1]:[1,0];text+=`Basis ker(A) ≈ ${fmtVec(v)}\nImage(A) adalah span kolom-kolom A (berdimensi 1).\n`;}else text+="ker(A)=ℝ²; image(A)={0}.\n";}else text+="Kernel adalah solusi Ax=0; image adalah ruang kolom A. Gunakan eliminasi baris untuk menentukan basis dan variabel bebas.\n";interp+=" Rank–nullity: dim ker(A) + rank(A) = jumlah kolom A.";}
+const type=rr.rank===n?"bijektif (isomorfisme)":`tidak bijektif (rank ${rr.rank})`;
+$("detMetric").textContent=fmt(d);$("rankMetric").textContent=rr.rank+"/"+n;$("typeMetric").textContent=type;$("inputMetric").textContent=fmtVec(x);$("outputMetric").textContent=fmtVec(y);$("normMetric").textContent=fmt(norm);$("result").textContent=text;$("interpretation").textContent=interp;$("status").textContent=inv?"Matriks nonsingular: transformasi dapat dibalik.":`Matriks singular atau tereduksi: rank ${rr.rank}; evaluasi kernel dan image.`;$("plotLabel").textContent=`TRANSFORMASI ${n}D`;lastResult={A,x,y,d,rank:rr.rank,inv,operation:op,text,interp};runCount++;draw();playTone(700,.08);setTimeout(()=>playTone(900,.07),90);}catch(e){$("status").textContent=e.message;$("result").textContent="Periksa kembali input: "+e.message;playTone(230,.15);}}
+function loadOperation(){let op=$("operation").value;$("extraMatrix").hidden=op!=="composition";$("targetVector").hidden=!(op==="inverse"||op==="system");runSimulation();}
+function sanitizeFilename(s){return String(s||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,60)||"TANPA_DATA";}
+function reportHTML(){const nim=$("nim").value.trim(),nama=$("nama").value.trim(),prodi=$("prodi").value.trim();if(!nim||!nama||!prodi)throw Error("Lengkapi NIM, NAMA, dan PRODI sebelum menyimpan PDF.");if(!lastResult)runSimulation();const r=lastResult;return `<h1>DASAR TRANSFORMASI LINIER &amp; PENGEMBANGANNYA</h1><h3>BY JOHAN ALFIAN PRADANA</h3><hr><h2>Identitas Mahasiswa</h2><p><b>NIM:</b> ${esc(nim)}<br><b>Nama:</b> ${esc(nama)}<br><b>Prodi:</b> ${esc(prodi)}</p><h2>Studi Kasus</h2><p><b>${esc(currentCase.title)}</b> (${esc(currentCase.field)})</p><p>${esc(currentCase.desc)}</p><p><b>Materi terkait:</b> ${esc(currentCase.topic)}</p><h2>Data dan Hasil Komputasi</h2><pre>${esc(r.text)}</pre><p><b>Rank:</b> ${r.rank} | <b>Determinan:</b> ${fmt(r.d)} | <b>Invers:</b> ${r.inv?"Ada":"Tidak ada"}</p><h2>Interpretasi</h2><p>${esc(r.interp)}</p><p><b>Waktu laporan:</b> ${new Date().toLocaleString("id-ID")}</p><p>Dokumen dibuat dari modul komputasi lokal.</p>`;}
+async function savePDF(){try{const content=reportHTML(),name=[sanitizeFilename($("nim").value),sanitizeFilename($("nama").value),sanitizeFilename($("prodi").value)].join("_")+".pdf";if(window.jspdf?.jsPDF){const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"});let y=18;doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text("DASAR TRANSFORMASI LINIER & PENGEMBANGANNYA",15,y,{maxWidth:180});y+=12;doc.setFontSize(10);doc.text("BY JOHAN ALFIAN PRADANA",15,y);y+=10;doc.setFont("helvetica","normal");doc.setFontSize(11);const plain=content.replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g," ");const lines=doc.splitTextToSize(plain,180);for(const line of lines){if(y>280){doc.addPage();y=18;}doc.text(line,15,y);y+=6;}doc.save(name);}else{const w=window.open("","_blank");if(!w)throw Error("Popup diblokir. Izinkan popup untuk membuat PDF.");w.document.write(`<!doctype html><html><head><title>${esc(name.replace(/\.pdf$/,""))}</title><style>body{font:12pt Arial;margin:22mm;color:#17364c}h1{font-size:20pt}pre{white-space:pre-wrap;font:11pt Cambria}</style></head><body>${content}<script>window.onload=()=>window.print()<\\/script></body></html>`);w.document.close();$("status").textContent="Dialog cetak terbuka. Pilih “Save as PDF” dan gunakan nama file yang ditampilkan pada judul dokumen: "+name;return;}$("status").textContent="PDF berhasil dibuat: "+name;playTone(980,.12);}catch(e){$("status").textContent=e.message;}}
+function setType(){const t=$("transformType").value,n=currentDim();$("angleField").hidden=t!=="rotation";if(t==="custom")return;let A;if(t==="rotation"&&n===2){let a=Number($("angle").value)*Math.PI/180;A=[[Math.cos(a),-Math.sin(a)],[Math.sin(a),Math.cos(a)]];}else if(t==="reflection"&&n===2)A=[[1,0],[0,-1]];else if(t==="shear"&&n===2)A=[[1,.5],[0,1]];else if(t==="scaling")A=n===2?[[1.2,0],[0,.8]]:[[1.2,0,0],[0,.9,0],[0,0,1.1]];else return;matrixHTML("matrixInputs",A);runSimulation();}
+function switchTab(tab){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));["lab","cases","theory","guide"].forEach(t=>$("tab-"+t).hidden=t!==tab);}
+populateCases();cases.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=`${c.id}. ${c.title}`;});buildCase(cases[0]);
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+$("caseSelect").addEventListener("change",e=>{const c=cases.find(c=>c.id===Number(e.target.value));if(c)buildCase(c);});
+$("caseCards").addEventListener("click",e=>{const b=e.target.closest("[data-case]");if(b){buildCase(cases.find(c=>c.id===Number(b.dataset.case)));switchTab("lab");}});
+$("dimension").addEventListener("change",()=>{const n=currentDim();matrixHTML("matrixInputs",n===2?[[1,0],[0,1]]:[[1,0,0],[0,1,0],[0,0,1]]);vectorHTML("vectorInputs",Array(n).fill(1));matrixHTML("matrixBInputs",n===2?[[1,0],[0,1]]:[[1,0,0],[0,1,0],[0,0,1]]);vectorHTML("targetInputs",Array(n).fill(1));$("transformType").value="custom";$("angleField").hidden=true;runSimulation();});
+$("matrixInputs").addEventListener("input",runSimulation);$("vectorInputs").addEventListener("input",runSimulation);$("matrixBInputs").addEventListener("input",runSimulation);$("targetInputs").addEventListener("input",runSimulation);
+$("operation").addEventListener("change",loadOperation);$("transformType").addEventListener("change",setType);$("angle").addEventListener("input",setType);
+$("runBtn").addEventListener("click",runSimulation);$("resetBtn").addEventListener("click",()=>buildCase(currentCase));
+$("randomBtn").addEventListener("click",()=>{const n=currentDim();matrixHTML("matrixInputs",Array.from({length:n},()=>Array.from({length:n},()=>Math.round((Math.random()*2-.5)*100)/100)));vectorHTML("vectorInputs",Array.from({length:n},()=>Math.round(Math.random()*10)));runSimulation();playTone(540,.08);});
+$("soundBtn").addEventListener("click",()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"♫ Suara aktif":"♫ Suara nonaktif";$("soundBtn").setAttribute("aria-pressed",String(soundOn));if(soundOn)playTone();});
+$("pdfBtn").addEventListener("click",savePDF);$("printBtn").addEventListener("click",()=>{try{reportHTML();window.print();}catch(e){$("status").textContent=e.message;}});
+window.addEventListener("resize",draw);
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</body></html>
